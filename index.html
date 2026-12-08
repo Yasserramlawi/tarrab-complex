@@ -852,7 +852,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Preloader: at least 1.4 s so it doesn't flash, never longer than 8 s
   const preTL = gsap.timeline({ paused: true });
   preTL.to(pre, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, .1)
-       .add(() => { if (film.vid.paused) { film.vid.currentTime = 0; playFilm(); } }, .35)
+       .add(() => { film.vid.currentTime = 0; playFilm(); }, .35) // always from the first frame: it may have been playing behind the preloader
        .from('#maskWrap', { scale: .9, opacity: 0, duration: 1.8, ease: 'expo.out' }, '<')
        .from('#cx i', { opacity: 0, y: 12, duration: .9, stagger: .05, ease: 'power3.out' }, '<.4')
        .from('#intro .meta', { opacity: 0, duration: 1 }, '<.3')
