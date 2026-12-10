@@ -502,21 +502,22 @@
           }, 800); });
           sharp.addEventListener('playing', () => clearTimeout(stall));
         };
-        // The sharp copy starts loading as soon as the first copy is playing, unless the line is slow (data saver, 2G/3G,
-        // or the browser measures under 3 Mbps). Timing the first copy's download does not work: browsers fetch a playing
+        // The sharp copy starts loading as soon as the first copy is playing, unless the line is slow (data saver or 2G/3G;
+        // the browser's Mbps figure is only a guess at page start, often far too low, so it is not used). Timing the first copy's download does not work: browsers fetch a playing
         // video only as fast as it plays, so every line looked slow and the film stayed on the 960 px copy.
         let chosen = false;
         const pick = () => {
           if (chosen) return; chosen = true;
           if (slow) return;
-          // Big or sharp screens get the 4K cut (25 MB) on a fast line (Chrome and Edge report up to 10 Mbps; Safari reports nothing: QHD)
+          // Big or sharp screens get the 4K cut (25 MB). It only takes over once the browser says it can play to the end
+          // without stopping, and drops back to the first copy if it ever stalls.
           const px = innerWidth * (devicePixelRatio || 1);
-          sharpen(tall ? 'tall' : px > 2600 && net.downlink >= 10 ? '4k' : px > 2100 ? 'qhd' : 'hd');
+          sharpen(tall ? 'tall' : px > 2600 ? '4k' : px > 2100 ? 'qhd' : 'hd');
         };
         tiny.addEventListener('playing', () => setTimeout(pick, 300), { once: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
         // First copy: the 960 px one (sharp enough for the opening letters), the tiny one only on data saver or 2G/3G
-        const slow = net.saveData || /2g|3g/.test(net.effectiveType || '') || (net.downlink > 0 && net.downlink < 3);
+        const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
         tiny.src = name(slow ? (tall ? 'tall-mini' : 'mini') : (tall ? 'tall-lite' : 'lite'));
         play(tiny);
       })();
