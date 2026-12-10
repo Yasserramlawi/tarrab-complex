@@ -520,6 +520,21 @@
         const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
         tiny.src = name(slow ? (tall ? 'tall-mini' : 'mini') : (tall ? 'tall-lite' : 'lite'));
         play(tiny);
+        // tarrabcomplex.ae/#check shows which copy of the film is playing and why (for support; invisible otherwise)
+        if (location.hash === '#check') {
+          const box = document.createElement('div');
+          box.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.8);color:#fff;font:12px/1.5 monospace;padding:8px 10px;border-radius:6px;white-space:pre;pointer-events:none';
+          document.documentElement.appendChild(box);
+          const t0 = performance.now();
+          setInterval(() => {
+            const v = film.vid, b = sharp.buffered, got = sharp.duration && b.length ? Math.round(100 * b.end(b.length - 1) / sharp.duration) : 0;
+            box.textContent = ['playing: ' + ((v.currentSrc || '').split('/').pop().split('?')[0] || '-') + ' (' + v.videoWidth + ' px)',
+              'sharp copy: ' + ((sharp.getAttribute('src') || 'not asked for').split('/').pop().split('?')[0]) + ', ' + got + '% in',
+              'screen: ' + Math.round(innerWidth * (devicePixelRatio || 1)) + ' px wide',
+              'line: ' + (net.effectiveType || '?') + ', ' + (net.downlink != null ? net.downlink + ' Mbps' : 'speed not reported') + (net.saveData ? ', data saver' : ''),
+              'time: ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s'].join(String.fromCharCode(10));
+          }, 500);
+        }
       })();
       </script>
       <div class="film-shade" id="shade"></div>
