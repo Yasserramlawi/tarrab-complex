@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preload" as="image" href="img/clip/film-first.webp?v=13" imagesrcset="img/clip/film-first-900.webp?v=13 900w, img/clip/film-first.webp?v=13 1920w" imagesizes="100vw" media="(min-aspect-ratio: 801/1000)">
-<link rel="preload" as="image" href="img/clip/film-tall-first.webp?v=13" media="(max-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="img/clip/film-first.webp?v=14" imagesrcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" imagesizes="100vw" media="(min-aspect-ratio: 801/1000)">
+<link rel="preload" as="image" href="img/clip/film-tall-first.webp?v=14" media="(max-aspect-ratio: 4/5)">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet"></noscript>
@@ -444,7 +444,7 @@
   <!-- 1. Opening: scroll-controlled drone flight from the end of the lane down into the marketplace -->
   <section class="film" id="film" aria-label="Opening">
     <div class="film-stage" id="filmStage">
-      <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=13"><img class="poster" src="img/clip/film-first.webp?v=13" srcset="img/clip/film-first-900.webp?v=13 900w, img/clip/film-first.webp?v=13 1920w" sizes="100vw" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
+      <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=14"><img class="poster" src="img/clip/film-first.webp?v=14" srcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" sizes="100vw" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
       <video id="filmVideo" class="film-v" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <video id="filmSharp" class="film-v off" muted playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <script>
@@ -459,7 +459,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=13', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=14', net = navigator.connection || {};
         const swap = to => {
           const from = film.vid; if (from === to) return;
           film.vid = to; to.classList.remove('off'); from.classList.add('off');
@@ -468,12 +468,25 @@
         let ready = false;
         const sharpen = size => {
           sharp.preload = 'auto'; sharp.src = name(size);
-          const meet = () => { // sharp copy is ready: line it up with the tiny one, then show it
-            ready = true;
-            sharp.addEventListener('seeked', () => swap(sharp), { once: true });
-            sharp.pause(); sharp.currentTime = Math.min(tiny.currentTime + .1, 10);
+          // Switch only once the sharp copy is fully downloaded (no stalls later), parked a quarter second
+          // ahead of the film on screen, and only on that exact frame, so the switch can't be seen.
+          let syncing = false;
+          const sync = () => {
+            const lead = .25, at = Math.min(film.vid.currentTime + lead, sharp.duration - .05);
+            sharp.addEventListener('seeked', () => {
+              const wait = () => {
+                const v = film.vid, now = v.currentTime;
+                if (v.paused || v.ended) { ready = true; sharp.currentTime = now; swap(sharp); return; }
+                if (now > at + .06 || now < at - lead - .2) return sync(); // the film jumped meanwhile: line up again
+                if (now >= at - .02) { ready = true; swap(sharp); } else requestAnimationFrame(wait);
+              };
+              wait();
+            }, { once: true });
+            sharp.pause(); sharp.currentTime = at;
           };
-          sharp.addEventListener('canplaythrough', meet, { once: true });
+          const full = () => { const b = sharp.buffered; return sharp.duration && b.length && b.end(b.length - 1) >= sharp.duration - .3; };
+          const check = () => { if (!syncing && full()) { syncing = true; sync(); } };
+          ['progress', 'canplaythrough', 'suspend', 'loadeddata'].forEach(e => sharp.addEventListener(e, check));
           play(sharp); // phones only load a film that has been asked to play
           let stall = 0;
           sharp.addEventListener('waiting', () => { clearTimeout(stall); if (ready) stall = setTimeout(() => {
@@ -882,7 +895,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // The film is 10 s long and may be over by the time the visitor scrolls: start it again as the dive begins
   ScrollTrigger.create({ trigger: '#film', start: () => 'top+=' + Math.round(innerHeight * .03) + ' top', onEnter: () => {
     const v = film.vid;
-    if (v.ended || v.currentTime > 4) v.currentTime = 0;
+    if (v.ended || v.currentTime > 8) v.currentTime = 0; // only restart near the end: a jump back mid-flight reads as a glitch
     if (v.paused || v.ended) playFilm();
   } });
   dive.to('#intro, #cx', { opacity: 0, duration: .12, ease: 'none' }, 0)
