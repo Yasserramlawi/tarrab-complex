@@ -479,13 +479,15 @@
             sharp.addEventListener('seeked', () => {
               const wait = () => {
                 const v = film.vid, now = v.currentTime;
-                if (v.paused || v.ended) { ready = true; sharp.currentTime = now; swap(sharp); return; }
+                if (v.paused || v.ended) { ready = true; sharp.currentTime = Math.min(now, sharp.duration - .05); swap(sharp); return; }
                 if (now > at + .06 || now < at - lead - .2) return sync(); // the film jumped meanwhile: line up again
                 if (now >= at - .02) { ready = true; swap(sharp); } else requestAnimationFrame(wait);
               };
               wait();
             }, { once: true });
             sharp.pause(); sharp.currentTime = at;
+            // Backup: if the film reaches its end before the frame match (a background tab pauses the matching loop), switch on the held last frame
+            film.vid.addEventListener('ended', () => { if (film.vid !== sharp) { ready = true; sharp.currentTime = sharp.duration - .05; swap(sharp); } }, { once: true });
           };
           const full = () => { const b = sharp.buffered; return sharp.duration && b.length && b.end(b.length - 1) >= sharp.duration - .3; };
           const check = () => { if (!syncing && full()) { syncing = true; sync(); } };
@@ -505,7 +507,9 @@
           chosen = true;
           const s = (performance.now() - t0) / 1000;
           if (slow || s > 2.5) return; // data saver or a slow line: stay with the first copy
-          sharpen(tall ? 'tall' : innerWidth * (devicePixelRatio || 1) > 2100 ? 'qhd' : 'hd');
+          // Big or sharp screens get the 4K cut (25 MB) when the line would bring it in within about 8 s, judged by the first copy (0.94 MB)
+          const px = innerWidth * (devicePixelRatio || 1), fast4k = 25.3 / (0.94 / Math.max(s, .05)) < 8;
+          sharpen(tall ? 'tall' : px > 2600 && fast4k ? '4k' : px > 2100 ? 'qhd' : 'hd');
         };
         ['progress', 'canplaythrough', 'timeupdate', 'suspend'].forEach(e => tiny.addEventListener(e, inYet));
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
