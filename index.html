@@ -488,12 +488,14 @@
           if (chosen || !tiny.duration || !b.length || b.end(b.length - 1) < tiny.duration - .3) return;
           chosen = true;
           const s = (performance.now() - t0) / 1000;
-          if (net.saveData) return; // data saver: stay with the tiny one
-          sharpen(s > 1.6 ? (tall ? 'tall-lite' : 'lite') : tall ? 'tall' : innerWidth * (devicePixelRatio || 1) > 2100 ? 'qhd' : 'hd');
+          if (slow || s > 2.5) return; // data saver or a slow line: stay with the first copy
+          sharpen(tall ? 'tall' : innerWidth * (devicePixelRatio || 1) > 2100 ? 'qhd' : 'hd');
         };
         ['progress', 'canplaythrough', 'timeupdate', 'suspend'].forEach(e => tiny.addEventListener(e, inYet));
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
-        tiny.src = name(tall ? 'tall-mini' : 'mini');
+        // First copy: the 960 px one (sharp enough for the opening letters), the tiny one only on data saver or 2G/3G
+        const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
+        tiny.src = name(slow ? (tall ? 'tall-mini' : 'mini') : (tall ? 'tall-lite' : 'lite'));
         play(tiny);
       })();
       </script>
@@ -886,7 +888,6 @@ window.addEventListener('DOMContentLoaded', () => {
   dive.to('#intro, #cx', { opacity: 0, duration: .12, ease: 'none' }, 0)
       .to(zoom, { z: () => tall ? 130 : 110, duration: .5, ease: 'power3.in', onUpdate: setZoom }, 0)
       .to(mask, { autoAlpha: 0, duration: .06, ease: 'none' }, .46)
-      .fromTo('.film-v', { scale: 1.12 }, { scale: 1, duration: .55, ease: 'power2.out' }, 0)
       .to('#shade', { opacity: 1, duration: .15, ease: 'none' }, .5)
       .to('#beatA .ln > span', { y: 0, yPercent: 0, duration: .2, stagger: .05, ease: 'power3.out' }, .55)
       .to('#beatC', { opacity: 1, y: 0, duration: .2, ease: 'power3.out' }, .65)
