@@ -486,12 +486,15 @@
               wait();
             }, { once: true });
             sharp.pause(); sharp.currentTime = at;
-            // Backup: if the film reaches its end before the frame match (a background tab pauses the matching loop), switch on the held last frame
-            film.vid.addEventListener('ended', () => { if (film.vid !== sharp) { ready = true; sharp.currentTime = sharp.duration - .05; swap(sharp); } }, { once: true });
           };
-          const full = () => { const b = sharp.buffered; return sharp.duration && b.length && b.end(b.length - 1) >= sharp.duration - .3; };
-          const check = () => { if (!syncing && full()) { syncing = true; sync(); } };
+          // Ready when fully downloaded, or when the browser says it can play to the end without stopping
+          // (a playing video is not always downloaded to the end, so waiting for the whole file could wait for ever)
+          const full = () => { const b = sharp.buffered; return sharp.readyState >= 4 || (sharp.duration && b.length && b.end(b.length - 1) >= sharp.duration - .3); };
+          const check = () => { if (!syncing && full()) { syncing = true; clearInterval(poll); sync(); } };
           ['progress', 'canplaythrough', 'suspend', 'loadeddata'].forEach(e => sharp.addEventListener(e, check));
+          const poll = setInterval(check, 400);
+          // The first copy reached its end first: hold the last frame in the sharp copy anyway
+          tiny.addEventListener('ended', () => { if (!syncing && sharp.readyState >= 2) { syncing = true; clearInterval(poll); sync(); } });
           play(sharp); // phones only load a film that has been asked to play
           let stall = 0;
           sharp.addEventListener('waiting', () => { clearTimeout(stall); if (ready) stall = setTimeout(() => {
