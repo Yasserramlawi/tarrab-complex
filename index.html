@@ -462,7 +462,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=14', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=15', net = navigator.connection || {};
         const swap = to => {
           const from = film.vid; if (from === to) return;
           film.vid = to; to.classList.remove('off'); from.classList.add('off');
@@ -509,16 +509,24 @@
         const pick = () => {
           if (chosen) return; chosen = true;
           if (slow) return;
+          const want = sharpName();
+          if (want === first) return; // already playing the sharpest copy this screen needs
+          sharpen(want);
+        };
+        const sharpName = () => {
           // Big or sharp screens get the 4K cut (25 MB) when the browser reports a fast line (10 Mbps is the most Chrome and Edge report),
           // else the 2560 px cut (11 MB). Either takes over once the browser says it can play to the end without stopping.
           const px = innerWidth * (devicePixelRatio || 1);
-          sharpen(tall ? 'tall' : px > 2600 && net.downlink >= 10 ? '4k' : px > 2100 ? 'qhd' : 'hd');
+          return tall ? 'tall' : px > 2600 && net.downlink >= 10 ? '4k' : px > 2100 ? 'qhd' : 'hd';
         };
         tiny.addEventListener('playing', () => setTimeout(pick, 300), { once: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
-        // First copy: the 960 px one (sharp enough for the opening letters), the tiny one only on data saver or 2G/3G
+        // First copy: on a good line the sharp one straight away (HD on laptops, the full phone cut on phones), so the film is sharp
+        // from the first frame; the 960 px one on a middling line; the tiny one on data saver or 2G/3G
         const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
-        tiny.src = name(slow ? (tall ? 'tall-mini' : 'mini') : (tall ? 'tall-lite' : 'lite'));
+        const good = !slow && (net.downlink == null || net.downlink >= 5);
+        const first = slow ? (tall ? 'tall-mini' : 'mini') : good ? (tall ? 'tall' : 'hd') : (tall ? 'tall-lite' : 'lite');
+        tiny.src = name(first);
         play(tiny);
         // tarrabcomplex.ae/#check shows which copy of the film is playing and why (for support; invisible otherwise)
         if (location.hash === '#check') {
