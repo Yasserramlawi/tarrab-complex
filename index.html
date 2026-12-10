@@ -25,7 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preload" as="image" href="img/clip/film-first.webp?v=14" imagesrcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" imagesizes="100vw">
+<link rel="preload" as="image" href="img/clip/film-first.webp?v=14" imagesrcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" imagesizes="100vw" media="(min-aspect-ratio: 801/1000)">
+<link rel="preload" as="image" href="img/clip/film-tall-first.webp?v=14" media="(max-aspect-ratio: 4/5)">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet"></noscript>
@@ -113,8 +114,6 @@
   .film-stage .film-v.off { opacity: 0; }
   .film-stage .poster { z-index: 0; animation: drift 24s ease-in-out infinite alternate; }
   .film-stage video { z-index: 1; }
-  /* Phones: the opening shows the whole wide shot (both blocks), then grows to fill the screen during the dive (--fz, set by the dive) */
-  .film-stage .w { right: auto; left: 50%; width: auto; max-width: none; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; transform: translateX(-50%) scale(var(--fz, 1)); animation: none; }
   video { pointer-events: none; }
   video::-webkit-media-controls, video::-webkit-media-controls-panel, video::-webkit-media-controls-start-playback-button, video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; opacity: 0; }
   @keyframes drift { from { transform: scale(1); } to { transform: scale(1.08); } }
@@ -448,13 +447,12 @@
   <!-- 1. Opening: scroll-controlled drone flight from the end of the lane down into the marketplace -->
   <section class="film" id="film" aria-label="Opening">
     <div class="film-stage" id="filmStage">
-      <picture><img class="poster" src="img/clip/film-first.webp?v=14" srcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" sizes="100vw" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
+      <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=14"><img class="poster" src="img/clip/film-first.webp?v=14" srcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" sizes="100vw" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
       <video id="filmVideo" class="film-v" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <video id="filmSharp" class="film-v off" muted playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <script>
       // Opening film, started straight away without waiting for the animation libraries below.
-      // Played once from the air down into the lane, then held on the lane. Phones open on the wide cut, shown whole,
-      // and swap to the sharp tall cut of the same film once the dive has grown it to fill the screen.
+      // Played once from the air down into the lane, then held on the lane. Phones get a tall cut of the same film.
       // A tiny copy plays first. Once it is fully in, and if it came in fast, the sharp one loads behind it and takes over.
       // (The other way round fails: a big film that is dropped halfway keeps blocking a slow line.)
       (() => {
@@ -462,18 +460,6 @@
         const tall = innerHeight >= innerWidth * 1.25;
         const play = v => { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); };
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
-        const stage = tiny.parentElement;
-        let wide = tall, recheck = () => {};
-        if (tall) {
-          tiny.classList.add('w'); stage.querySelector('.poster').classList.add('w');
-          stage.style.setProperty('--fz', Math.min(1, stage.clientWidth / (stage.clientHeight * 16 / 9)));
-        }
-        // Called by the dive: true while the wide shot is shown smaller than the screen
-        film.setWide = w => {
-          if (!tall || w === wide) return; wide = w;
-          if (w && film.vid === sharp) { tiny.currentTime = sharp.currentTime; swap(tiny); recheck(true); }
-          else if (!w) recheck();
-        };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
         const name = n => 'img/clip/film-' + n + '.mp4?v=14', net = navigator.connection || {};
@@ -493,7 +479,6 @@
             sharp.addEventListener('seeked', () => {
               const wait = () => {
                 const v = film.vid, now = v.currentTime;
-                if (wide) { syncing = false; return; } // zoomed back out meanwhile: wait for the next fill
                 if (v.paused || v.ended) { ready = true; sharp.currentTime = now; swap(sharp); return; }
                 if (now > at + .06 || now < at - lead - .2) return sync(); // the film jumped meanwhile: line up again
                 if (now >= at - .02) { ready = true; swap(sharp); } else requestAnimationFrame(wait);
@@ -503,8 +488,7 @@
             sharp.pause(); sharp.currentTime = at;
           };
           const full = () => { const b = sharp.buffered; return sharp.duration && b.length && b.end(b.length - 1) >= sharp.duration - .3; };
-          const check = () => { if (!syncing && !wide && full()) { syncing = true; sync(); } };
-          recheck = reset => { if (reset) syncing = false; else check(); };
+          const check = () => { if (!syncing && full()) { syncing = true; sync(); } };
           ['progress', 'canplaythrough', 'suspend', 'loadeddata'].forEach(e => sharp.addEventListener(e, check));
           play(sharp); // phones only load a film that has been asked to play
           let stall = 0;
@@ -527,7 +511,7 @@
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
         // First copy: the 960 px one (sharp enough for the opening letters), the tiny one only on data saver or 2G/3G
         const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
-        tiny.src = name(slow ? 'mini' : 'lite');
+        tiny.src = name(slow ? (tall ? 'tall-mini' : 'mini') : (tall ? 'tall-lite' : 'lite'));
         play(tiny);
       })();
       </script>
@@ -907,8 +891,6 @@ window.addEventListener('DOMContentLoaded', () => {
   // A CSS scale of 110 made it paint a picture over 100 screens wide, which froze or crashed the tab when scrolling back up.
   const VB = [10.685, 90.732, 188.63, 30.718], AX = 100.3, AY = 115; // AX, AY: a point inside the mirrored R's stem
   const zoom = { z: 1 };
-  const stageEl = film.vid.parentElement, fz = { v: 1 };
-  const setFz = () => { if (!tall) return; stageEl.style.setProperty('--fz', fz.v); film.setWide(fz.v < .999); };
   const setZoom = () => { const z = zoom.z; mask.setAttribute('viewBox', (AX - (AX - VB[0]) / z) + ' ' + (AY - (AY - VB[1]) / z) + ' ' + VB[2] / z + ' ' + VB[3] / z); };
   gsap.set('#beatA .ln > span', { y: 0, yPercent: 105 });
   gsap.set('#beatC', { opacity: 0, y: 24 });
@@ -922,7 +904,6 @@ window.addEventListener('DOMContentLoaded', () => {
   dive.to('#intro, #cx', { opacity: 0, duration: .12, ease: 'none' }, 0)
       .to(zoom, { z: () => tall ? 130 : 110, duration: .5, ease: 'power3.in', onUpdate: setZoom }, 0)
       .to(mask, { autoAlpha: 0, duration: .06, ease: 'none' }, .46)
-      .fromTo(fz, { v: () => tall ? Math.min(1, stageEl.clientWidth / (stageEl.clientHeight * 16 / 9)) : 1 }, { v: 1, duration: .2, ease: 'power2.inOut', onUpdate: setFz }, .47)
       .to('#shade', { opacity: 1, duration: .15, ease: 'none' }, .5)
       .to('#beatA .ln > span', { y: 0, yPercent: 0, duration: .2, stagger: .05, ease: 'power3.out' }, .55)
       .to('#beatC', { opacity: 1, y: 0, duration: .2, ease: 'power3.out' }, .65)
