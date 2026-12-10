@@ -509,10 +509,10 @@
         const pick = () => {
           if (chosen) return; chosen = true;
           if (slow) return;
-          // Big or sharp screens get the 4K cut (25 MB). It only takes over once the browser says it can play to the end
-          // without stopping, and drops back to the first copy if it ever stalls.
+          // Big or sharp screens get the 4K cut (25 MB) when the browser reports a fast line (10 Mbps is the most Chrome and Edge report),
+          // else the 2560 px cut (11 MB). Either takes over once the browser says it can play to the end without stopping.
           const px = innerWidth * (devicePixelRatio || 1);
-          sharpen(tall ? 'tall' : px > 2600 ? '4k' : px > 2100 ? 'qhd' : 'hd');
+          sharpen(tall ? 'tall' : px > 2600 && net.downlink >= 10 ? '4k' : px > 2100 ? 'qhd' : 'hd');
         };
         tiny.addEventListener('playing', () => setTimeout(pick, 300), { once: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
