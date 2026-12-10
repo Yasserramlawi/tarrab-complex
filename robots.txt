@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://yasserramlawi.github.io/tarrab-complex/sitemap.xml
+Sitemap: https://tarrabcomplex.ae/sitemap.xml
