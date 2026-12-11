@@ -474,7 +474,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=15', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=16', net = navigator.connection || {};
         const swap = to => {
           const from = film.vid; if (from === to) return;
           film.vid = to; to.classList.remove('off'); from.classList.add('off');
