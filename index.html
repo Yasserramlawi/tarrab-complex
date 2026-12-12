@@ -474,7 +474,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=20', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=21', net = navigator.connection || {};
         const swap = to => {
           const from = film.vid; if (from === to) return;
           film.vid = to; to.classList.remove('off'); from.classList.add('off');
@@ -486,12 +486,18 @@
           // Switch only once the sharp copy is fully downloaded (no stalls later), parked a quarter second
           // ahead of the film on screen, and only on that exact frame, so the switch can't be seen.
           let syncing = false;
+          // Never in the last 1.5 s or on a held frame: the copies differ in sharpness, and a switch the visitor can see
+          // reads as the whole building changing (Yasser, 13 Dec 2026). Too late: the first copy plays on to the end.
+          const late = v => v.ended || v.currentTime > (v.duration || 10) - 1.5;
           const sync = () => {
+            if (late(film.vid)) return;
+            if (film.vid.paused) { film.vid.addEventListener('playing', sync, { once: true }); return; }
             const lead = .25, at = Math.min(film.vid.currentTime + lead, sharp.duration - .05);
             sharp.addEventListener('seeked', () => {
               const wait = () => {
                 const v = film.vid, now = v.currentTime;
-                if (v.paused || v.ended) { ready = true; sharp.currentTime = Math.min(now, sharp.duration - .05); swap(sharp); return; }
+                if (late(v)) return;
+                if (v.paused) { v.addEventListener('playing', sync, { once: true }); return; }
                 if (now > at + .06 || now < at - lead - .2) return sync(); // the film jumped meanwhile: line up again
                 if (now >= at - .02) { ready = true; swap(sharp); } else requestAnimationFrame(wait);
               };
@@ -505,8 +511,6 @@
           const check = () => { if (!syncing && full()) { syncing = true; clearInterval(poll); sync(); } };
           ['progress', 'canplaythrough', 'suspend', 'loadeddata'].forEach(e => sharp.addEventListener(e, check));
           const poll = setInterval(check, 400);
-          // The first copy reached its end first: hold the last frame in the sharp copy anyway
-          tiny.addEventListener('ended', () => { if (!syncing && sharp.readyState >= 2) { syncing = true; clearInterval(poll); sync(); } });
           play(sharp); // phones only load a film that has been asked to play
           let stall = 0;
           sharp.addEventListener('waiting', () => { clearTimeout(stall); if (ready) stall = setTimeout(() => {
