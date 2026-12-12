@@ -914,8 +914,10 @@ window.addEventListener('DOMContentLoaded', () => {
   // Preloader: at least 1.4 s so it doesn't flash, never longer than 8 s
   const preTL = gsap.timeline({ paused: true });
   preTL.to(pre, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, .1)
-       .add(() => { film.vid.currentTime = 0; playFilm(); }, .35) // always from the first frame: it may have been playing behind the preloader
-       .from('#maskWrap', { scale: .9, opacity: 0, duration: 1.8, ease: 'expo.out' }, '<')
+       // Always from the first frame (it may have been playing behind the preloader), rewound while the preloader still
+       // covers the screen, so the jump back is never seen
+       .add(() => { film.vid.currentTime = 0; playFilm(); }, 0)
+       .from('#maskWrap', { scale: .9, opacity: 0, duration: 1.8, ease: 'expo.out' }, .35)
        .from('#cx i', { opacity: 0, y: 12, duration: .9, stagger: .05, ease: 'power3.out' }, '<.4')
        .from('#intro .meta', { opacity: 0, duration: 1 }, '<.3')
        .add(() => pre.remove());
@@ -939,18 +941,11 @@ window.addEventListener('DOMContentLoaded', () => {
   gsap.set('#beatA .ln > span', { y: 0, yPercent: 105 });
   gsap.set('#beatC', { opacity: 0, y: 24 });
   const dive = gsap.timeline({ scrollTrigger: { trigger: '#film', start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true } });
-  // The film is 10 s long and may be over by the time the visitor scrolls: start it again as the dive begins
+  // The film plays once and then holds on the lane. Scrolling never sends it back to the start: any restart, cut or faded,
+  // reads as the blocks jumping backwards (Yasser, 13 Dec 2026). It only resumes a film that was paused mid-flight.
   ScrollTrigger.create({ trigger: '#film', start: () => 'top+=' + Math.round(innerHeight * .03) + ' top', onEnter: () => {
     const v = film.vid;
-    // Only restart near the end (a jump back mid-flight reads as a glitch), and never as a cut: the film fades out onto
-    // the opening still underneath (its first frame), restarts there and fades back in, so the blocks never snap back.
-    if (v.ended || v.currentTime > 8) {
-      gsap.to(v, { opacity: 0, duration: .35, ease: 'power1.in', overwrite: true, onComplete: () => {
-        v.currentTime = 0; playFilm(); gsap.to(v, { opacity: 1, duration: .5, delay: .1, ease: 'power1.out', clearProps: 'opacity' }); // cleared so the sharp/tiny swap can still hide it
-      } });
-      return;
-    }
-    if (v.paused) playFilm();
+    if (v.paused && !v.ended) playFilm();
   } });
   dive.to('#intro, #cx', { opacity: 0, duration: .12, ease: 'none' }, 0)
       .to(zoom, { z: () => tall ? 130 : 110, duration: .5, ease: 'power3.in', onUpdate: setZoom }, 0)
