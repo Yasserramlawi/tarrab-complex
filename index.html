@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preload" as="image" href="img/clip/film-first.webp?v=14" imagesrcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" imagesizes="100vw" media="(min-aspect-ratio: 801/1000)">
-<link rel="preload" as="image" href="img/clip/film-tall-first.webp?v=14" media="(max-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="img/clip/film-first.webp?v=15" imagesrcset="img/clip/film-first-900.webp?v=15 900w, img/clip/film-first.webp?v=15 1920w" imagesizes="100vw" media="(min-aspect-ratio: 801/1000)">
+<link rel="preload" as="image" href="img/clip/film-tall-first.webp?v=15" media="(max-aspect-ratio: 4/5)">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet"></noscript>
@@ -459,7 +459,7 @@
   <!-- 1. Opening: scroll-controlled drone flight from the end of the lane down into the marketplace -->
   <section class="film" id="film" aria-label="Opening">
     <div class="film-stage" id="filmStage">
-      <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=14"><img class="poster" src="img/clip/film-first.webp?v=14" srcset="img/clip/film-first-900.webp?v=14 900w, img/clip/film-first.webp?v=14 1920w" sizes="100vw" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
+      <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=15"><img class="poster" src="img/clip/film-first.webp?v=15" srcset="img/clip/film-first-900.webp?v=15 900w, img/clip/film-first.webp?v=15 1920w" sizes="100vw" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
       <video id="filmVideo" class="film-v" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <video id="filmSharp" class="film-v off" muted playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <script>
@@ -474,7 +474,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=19', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=20', net = navigator.connection || {};
         const swap = to => {
           const from = film.vid; if (from === to) return;
           film.vid = to; to.classList.remove('off'); from.classList.add('off');
@@ -942,8 +942,15 @@ window.addEventListener('DOMContentLoaded', () => {
   // The film is 10 s long and may be over by the time the visitor scrolls: start it again as the dive begins
   ScrollTrigger.create({ trigger: '#film', start: () => 'top+=' + Math.round(innerHeight * .03) + ' top', onEnter: () => {
     const v = film.vid;
-    if (v.ended || v.currentTime > 8) v.currentTime = 0; // only restart near the end: a jump back mid-flight reads as a glitch
-    if (v.paused || v.ended) playFilm();
+    // Only restart near the end (a jump back mid-flight reads as a glitch), and never as a cut: the film fades out onto
+    // the opening still underneath (its first frame), restarts there and fades back in, so the blocks never snap back.
+    if (v.ended || v.currentTime > 8) {
+      gsap.to(v, { opacity: 0, duration: .35, ease: 'power1.in', overwrite: true, onComplete: () => {
+        v.currentTime = 0; playFilm(); gsap.to(v, { opacity: 1, duration: .5, delay: .1, ease: 'power1.out', clearProps: 'opacity' }); // cleared so the sharp/tiny swap can still hide it
+      } });
+      return;
+    }
+    if (v.paused) playFilm();
   } });
   dive.to('#intro, #cx', { opacity: 0, duration: .12, ease: 'none' }, 0)
       .to(zoom, { z: () => tall ? 130 : 110, duration: .5, ease: 'power3.in', onUpdate: setZoom }, 0)
