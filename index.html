@@ -474,7 +474,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=22', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=23', net = navigator.connection || {};
         const swap = to => {
           const from = film.vid; if (from === to) return;
           film.vid = to; to.classList.remove('off'); from.classList.add('off');
@@ -535,13 +535,18 @@
           const px = innerWidth * (devicePixelRatio || 1);
           return tall ? 'tall' : px > 2600 && net.downlink >= 10 ? '4k' : px > 2100 ? 'qhd' : 'hd';
         };
-        tiny.addEventListener('playing', () => setTimeout(pick, 300), { once: true });
+        // A middling line upgrades later, and only once the first copy is fully in, so the two never share the line
+        const allIn = v => v.readyState >= 4 && v.duration && v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - .3;
+        const waitIn = () => allIn(tiny) ? pick() : setTimeout(waitIn, 500);
+        tiny.addEventListener('playing', waitIn, { once: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
         // First copy: on a good line the sharp one straight away (HD on laptops, the full phone cut on phones), so the film is sharp
         // from the first frame; the 960 px one on a middling line; the tiny one on data saver or 2G/3G
         const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
         const good = !slow && (net.downlink == null || net.downlink >= 5);
-        const first = slow ? (tall ? 'tall-mini' : 'mini') : good ? (tall ? 'tall' : 'hd') : (tall ? 'tall-lite' : 'lite');
+        // On a good line the copy this screen needs plays from the start and is never swapped: a second download running
+        // beside the first made the opening seconds stutter, and the switch itself showed (Yasser, 15 Dec 2026).
+        const first = slow ? (tall ? 'tall-mini' : 'mini') : good ? sharpName() : (tall ? 'tall-lite' : 'lite');
         tiny.src = name(first);
         play(tiny);
         // tarrabcomplex.ae/#check shows which copy of the film is playing and why (for support; invisible otherwise)
@@ -913,14 +918,15 @@ window.addEventListener('DOMContentLoaded', () => {
   const poster = document.querySelector('.film-stage .poster');
   if (poster.complete) tick(); else { poster.addEventListener('load', tick, { once: true }); poster.addEventListener('error', tick, { once: true }); }
   const vid = film.vid;
-  if (vid.readyState >= 3) tick(); else { let done = false; const ok = () => { if (!done) { done = true; tick(); } }; vid.addEventListener('canplay', ok, { once: true }); vid.addEventListener('error', ok, { once: true }); }
+  // Counted once the browser can play the film to the end without stopping, so the opening never stutters
+  if (vid.readyState >= 4) tick(); else { let done = false; const ok = () => { if (!done) { done = true; tick(); } }; vid.addEventListener('canplaythrough', ok, { once: true }); vid.addEventListener('error', ok, { once: true }); }
 
   // Preloader: at least 1.4 s so it doesn't flash, never longer than 8 s
   const preTL = gsap.timeline({ paused: true });
   preTL.to(pre, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, .1)
        // Always from the first frame (it may have been playing behind the preloader), rewound while the preloader still
        // covers the screen, so the jump back is never seen
-       .add(() => { film.vid.currentTime = 0; playFilm(); }, 0)
+       .add(() => { if (film.vid.currentTime > .05) film.vid.currentTime = 0; playFilm(); }, 0)
        .from('#maskWrap', { scale: .9, opacity: 0, duration: 1.8, ease: 'expo.out' }, .35)
        .from('#cx i', { opacity: 0, y: 12, duration: .9, stagger: .05, ease: 'power3.out' }, '<.4')
        .from('#intro .meta', { opacity: 0, duration: 1 }, '<.3')
