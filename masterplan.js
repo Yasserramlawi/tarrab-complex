@@ -138,7 +138,7 @@ export function init(host, legend) {
   many(new THREE.BoxGeometry(3.2, 1.6, 2.4), mat(0xb8b5ae, { roughness: .5, metalness: .3 }), roofUnits, true);
   many(new THREE.BoxGeometry(.5, .8, .35), lampMat, lamps);
 
-  // Block C: the future multi-storey car park, as in the opening film
+  // Block C: occupied (label changed from future car park, Dec 2026); the shape still follows the opening film
   {
     const CW = HALF, CD = 24, CH = 14, cx = -135 + HALF / 2, cz = 34;
     const shell = box(CW, CH, CD, mat(SAND)); shell.position.set(cx, CH / 2, cz); world.add(shell);
@@ -221,7 +221,7 @@ export function init(host, legend) {
   };
   label('BLOCK A', -60, 24, -26);
   label('BLOCK B', 66, 24, 34);
-  label('BLOCK C, FUTURE CAR PARK', -68, 24, 34, .8);
+  label('BLOCK C, OCCUPIED', -68, 24, 34);
   label('18TH ST', -160, 3, -100, .9, true);
   label('22A ST', 160, 3, -100, .9, true);
   label('28B ST', 60, 3, -66, .9, true);

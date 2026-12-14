@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preload" as="image" href="img/clip/film-first.webp?v=15" imagesrcset="img/clip/film-first-900.webp?v=15 900w, img/clip/film-first.webp?v=15 1920w" imagesizes="100vw" media="(min-aspect-ratio: 801/1000)">
-<link rel="preload" as="image" href="img/clip/film-tall-first.webp?v=15" media="(max-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="img/clip/film-first.webp?v=16" imagesrcset="img/clip/film-first-900.webp?v=16 900w, img/clip/film-first.webp?v=16 1920w" imagesizes="100vw" media="(min-aspect-ratio: 801/1000)">
+<link rel="preload" as="image" href="img/clip/film-tall-first.webp?v=16" media="(max-aspect-ratio: 4/5)">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Archivo:wdth,wght@125,500&family=Jost:wght@300;400&display=swap" rel="stylesheet"></noscript>
@@ -459,7 +459,7 @@
   <!-- 1. Opening: scroll-controlled drone flight from the end of the lane down into the marketplace -->
   <section class="film" id="film" aria-label="Opening">
     <div class="film-stage" id="filmStage">
-      <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=15"><img class="poster" src="img/clip/film-first.webp?v=15" srcset="img/clip/film-first-900.webp?v=15 900w, img/clip/film-first.webp?v=15 1920w" sizes="100vw" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
+      <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=16"><img class="poster" src="img/clip/film-first.webp?v=16" srcset="img/clip/film-first-900.webp?v=16 900w, img/clip/film-first.webp?v=16 1920w" sizes="100vw" width="1920" height="1080" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
       <video id="filmVideo" class="film-v" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <video id="filmSharp" class="film-v off" muted playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <script>
@@ -474,7 +474,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=21', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=22', net = navigator.connection || {};
         const swap = to => {
           const from = film.vid; if (from === to) return;
           film.vid = to; to.classList.remove('off'); from.classList.add('off');
@@ -597,7 +597,7 @@
         <div class="rv"><b data-count="100" data-suffix="+">100+</b><span class="cap">Visitor parking</span></div>
         <div class="rv"><b>24/7</b><span class="cap">Gated and guarded</span></div>
       </div>
-      <figure class="vision-fig rv" data-cursor><img src="img/gate-v3-900.webp" srcset="img/gate-v3-900.webp 900w, img/gate-v3.webp 1800w" sizes="(max-width: 1440px) 100vw, 1300px" alt="The gated entrance to Tarrab Complex: a sliding steel gate between stone pillars, a guard booth beside it, the lit lane beyond and a Block A warehouse on each side" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></figure>
+      <figure class="vision-fig rv" data-cursor><img src="img/gate-v3-900.webp" srcset="img/gate-v3-900.webp 900w, img/gate-v3.webp 1800w" sizes="(max-width: 1440px) 100vw, 1300px" width="900" height="509" alt="The gated entrance to Tarrab Complex: a sliding steel gate between stone pillars, a guard booth beside it, the lit lane beyond and a Block A warehouse on each side" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></figure>
     </div>
   </section>
 
@@ -614,7 +614,7 @@
             <div class="hd"><i></i><b>6 m</b><span class="cap">Ground floor</span></div>
           </div>
         </div>
-      <figure class="height-fig" data-cursor><img src="img/in-cars-900.webp" srcset="img/in-cars-900.webp 900w, img/in-cars.webp 1344w" sizes="(max-width: 1440px) 100vw, 1300px" alt="A car showroom inside a Tarrab Complex unit, with a scissor car lift carrying a car up to the mezzanine" loading="lazy" decoding="async"><video id="liftVideo" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback data-poster="img/clip/lift-first.webp" aria-hidden="true"></video><span class="note-ai cap">Artist's impression</span></figure>
+      <figure class="height-fig" data-cursor><img src="img/in-cars-900.webp" srcset="img/in-cars-900.webp 900w, img/in-cars.webp 1344w" sizes="(max-width: 1440px) 100vw, 1300px" width="900" height="504" alt="A car showroom inside a Tarrab Complex unit, with a scissor car lift carrying a car up to the mezzanine" loading="lazy" decoding="async"><video id="liftVideo" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback data-poster="img/clip/lift-first.webp" aria-hidden="true"></video><span class="note-ai cap">Artist's impression</span></figure>
       </div>
     </div>
   </section>
@@ -631,20 +631,20 @@
       <div class="fmt-grid">
         <div>
           <ul class="fmt-list" id="fmtList">
-          <li class="fmt on" data-i="0"><button type="button" aria-expanded="true"><span class="cap n">01</span><h3>Furniture and lighting</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-furniture-900.webp" srcset="img/mf-furniture-900.webp 900w, img/mf-furniture.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Furniture and lighting showroom in the double-height entrance, steel stairs up to the mezzanine and pendant lights" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Set out whole rooms on the ground floor and more on the mezzanine.</p></div></div></li>
-          <li class="fmt" data-i="1"><button type="button" aria-expanded="false"><span class="cap n">02</span><h3>Galleries and studios</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-gallery-v3-900.webp" srcset="img/mf-gallery-v3-900.webp 900w, img/mf-gallery-v3.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Art gallery in a single open floor under a six-metre ceiling, large canvases and a sculpture" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Six-metre walls for large work, and glass on the street.</p></div></div></li>
-          <li class="fmt" data-i="2"><button type="button" aria-expanded="false"><span class="cap n">03</span><h3>Fitness and wellness</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-studio-900.webp" srcset="img/mf-studio-900.webp 900w, img/mf-studio.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Pilates studio on the upper floor, reformers by the big window under steel bracing" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Racks, a sled track and free weights, with room for a studio on the mezzanine.</p></div></div></li>
-          <li class="fmt" data-i="3"><button type="button" aria-expanded="false"><span class="cap n">04</span><h3>Roasteries and cafes</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-cafe-v2-900.webp" srcset="img/mf-cafe-v2-900.webp 900w, img/mf-cafe-v2.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Cafe at golden hour, the counter and mezzanine seating behind the glass, tables out under olive trees" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>A roaster in the back, a counter up front, seats by the glass and parking at the door.</p></div></div></li>
-          <li class="fmt" data-i="4"><button type="button" aria-expanded="false"><span class="cap n">05</span><h3>Cars and bikes</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-motors-900.webp" srcset="img/mf-motors-900.webp 900w, img/mf-motors.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Motorbike and car showroom seen from the door, the window wall behind" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Drive the stock in through the shutter and light it behind the glass. Where a unit has the clearance, a car lift takes cars up to the mezzanine.</p></div></div></li>
+          <li class="fmt on" data-i="0"><button type="button" aria-expanded="true"><span class="cap n">01</span><h3>Furniture and lighting</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-furniture-900.webp" srcset="img/mf-furniture-900.webp 900w, img/mf-furniture.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Furniture and lighting showroom in the double-height entrance, steel stairs up to the mezzanine and pendant lights" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Set out whole rooms on the ground floor and more on the mezzanine.</p></div></div></li>
+          <li class="fmt" data-i="1"><button type="button" aria-expanded="false"><span class="cap n">02</span><h3>Galleries and studios</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-gallery-v3-900.webp" srcset="img/mf-gallery-v3-900.webp 900w, img/mf-gallery-v3.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Art gallery in a single open floor under a six-metre ceiling, large canvases and a sculpture" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Six-metre walls for large work, and glass on the street.</p></div></div></li>
+          <li class="fmt" data-i="2"><button type="button" aria-expanded="false"><span class="cap n">03</span><h3>Fitness and wellness</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-studio-900.webp" srcset="img/mf-studio-900.webp 900w, img/mf-studio.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Pilates studio on the upper floor, reformers by the big window under steel bracing" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Racks, a sled track and free weights, with room for a studio on the mezzanine.</p></div></div></li>
+          <li class="fmt" data-i="3"><button type="button" aria-expanded="false"><span class="cap n">04</span><h3>Roasteries and cafes</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-cafe-v2-900.webp" srcset="img/mf-cafe-v2-900.webp 900w, img/mf-cafe-v2.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Cafe at golden hour, the counter and mezzanine seating behind the glass, tables out under olive trees" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>A roaster in the back, a counter up front, seats by the glass and parking at the door.</p></div></div></li>
+          <li class="fmt" data-i="4"><button type="button" aria-expanded="false"><span class="cap n">05</span><h3>Cars and bikes</h3><span class="pl" aria-hidden="true"></span></button><div class="body"><div><div class="fmt-ph"><img src="img/mf-motors-900.webp" srcset="img/mf-motors-900.webp 900w, img/mf-motors.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Motorbike and car showroom seen from the door, the window wall behind" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div><p>Drive the stock in through the shutter and light it behind the glass. Where a unit has the clearance, a car lift takes cars up to the mezzanine.</p></div></div></li>
           </ul>
           <div class="fmt-end"><a class="btn btn-dark cap" href="#spaces">See the spaces<svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
         </div>
         <div class="fmt-stage" id="fmtStage" data-cursor>
-          <figure class="on" data-i="0"><img src="img/mf-furniture-900.webp" srcset="img/mf-furniture-900.webp 900w, img/mf-furniture.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Furniture and lighting showroom in the double-height entrance, steel stairs up to the mezzanine and pendant lights" loading="lazy" decoding="async"></figure>
-          <figure class="" data-i="1"><img src="img/mf-gallery-v3-900.webp" srcset="img/mf-gallery-v3-900.webp 900w, img/mf-gallery-v3.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Art gallery in a single open floor under a six-metre ceiling, large canvases and a sculpture" loading="lazy" decoding="async"></figure>
-          <figure class="" data-i="2"><img src="img/mf-studio-900.webp" srcset="img/mf-studio-900.webp 900w, img/mf-studio.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Pilates studio on the upper floor, reformers by the big window under steel bracing" loading="lazy" decoding="async"></figure>
-          <figure class="" data-i="3"><img src="img/mf-cafe-v2-900.webp" srcset="img/mf-cafe-v2-900.webp 900w, img/mf-cafe-v2.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Cafe at golden hour, the counter and mezzanine seating behind the glass, tables out under olive trees" loading="lazy" decoding="async"></figure>
-          <figure class="" data-i="4"><img src="img/mf-motors-900.webp" srcset="img/mf-motors-900.webp 900w, img/mf-motors.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" alt="Motorbike and car showroom seen from the door, the window wall behind" loading="lazy" decoding="async"></figure>
+          <figure class="on" data-i="0"><img src="img/mf-furniture-900.webp" srcset="img/mf-furniture-900.webp 900w, img/mf-furniture.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Furniture and lighting showroom in the double-height entrance, steel stairs up to the mezzanine and pendant lights" loading="lazy" decoding="async"></figure>
+          <figure class="" data-i="1"><img src="img/mf-gallery-v3-900.webp" srcset="img/mf-gallery-v3-900.webp 900w, img/mf-gallery-v3.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Art gallery in a single open floor under a six-metre ceiling, large canvases and a sculpture" loading="lazy" decoding="async"></figure>
+          <figure class="" data-i="2"><img src="img/mf-studio-900.webp" srcset="img/mf-studio-900.webp 900w, img/mf-studio.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Pilates studio on the upper floor, reformers by the big window under steel bracing" loading="lazy" decoding="async"></figure>
+          <figure class="" data-i="3"><img src="img/mf-cafe-v2-900.webp" srcset="img/mf-cafe-v2-900.webp 900w, img/mf-cafe-v2.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Cafe at golden hour, the counter and mezzanine seating behind the glass, tables out under olive trees" loading="lazy" decoding="async"></figure>
+          <figure class="" data-i="4"><img src="img/mf-motors-900.webp" srcset="img/mf-motors-900.webp 900w, img/mf-motors.webp 1800w" sizes="(max-width: 1000px) 100vw, 56vw" width="900" height="509" alt="Motorbike and car showroom seen from the door, the window wall behind" loading="lazy" decoding="async"></figure>
           <span class="note-ai cap">Artist's impression</span>
         </div>
       </div>
@@ -668,7 +668,7 @@
         </ul>
       </div>
       <div class="plan-canvas rv" id="plan3d" role="img" aria-label="3D model of the Tarrab Complex compound, drag to turn it, tap a unit to see its size">
-        <img class="fallback" src="img/aerial-900.webp" alt="Aerial view of the Tarrab Complex compound" loading="lazy" decoding="async">
+        <img class="fallback" src="img/aerial-900.webp" width="900" height="508" alt="Aerial view of the Tarrab Complex compound" loading="lazy" decoding="async">
         <span class="hint cap">Drag to turn · tap a block</span>
       </div>
     </div>
@@ -682,7 +682,7 @@
       <p class="lede rv" style="margin-top:22px;">Leased by application, not first come. We place each brand for the mix of the whole complex, so your neighbours are chosen as carefully as you are.</p>
       <div class="tabs cap" role="tablist" id="tabs"></div>
       <div class="space" id="space" role="tabpanel" aria-live="polite">
-        <div class="space-ph"><img id="spImg" src="img/ut-showroom-900.webp" alt="" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div>
+        <div class="space-ph"><img id="spImg" src="img/ut-showroom-900.webp" width="900" height="509" alt="" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></div>
         <div>
           <div class="cap" id="spTag" style="color:var(--clay);"></div>
           <h3 id="spName" style="margin-top:14px;"></h3>
@@ -720,9 +720,9 @@
         <div class="tod cap" role="group" aria-label="Show the lane by day or by night"><i aria-hidden="true"></i><button type="button" data-time="night" aria-pressed="true">Night</button><button type="button" data-time="day" aria-pressed="false">Day</button></div>
       </div>
       <div class="yard-grid" style="margin-top:56px;">
-        <figure class="f1" data-cursor><img class="par tod-day" src="img/lane-day-900.webp" srcset="img/lane-day-900.webp 900w, img/lane-day.webp 1800w" sizes="(max-width: 1000px) 100vw, 58vw" alt="The marketplace lane between the two blocks by day, with booths, cafes and trees" loading="lazy" decoding="async" aria-hidden="true"><img class="par tod-night" src="img/lane-night-900.webp" srcset="img/lane-night-900.webp 900w, img/lane-night.webp 1800w" sizes="(max-width: 1000px) 100vw, 58vw" alt="The marketplace lane at night under strings of lights" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></figure>
+        <figure class="f1" data-cursor><img class="par tod-day" src="img/lane-day-900.webp" srcset="img/lane-day-900.webp 900w, img/lane-day.webp 1800w" sizes="(max-width: 1000px) 100vw, 58vw" width="900" height="534" alt="The marketplace lane between the two blocks by day, with booths, cafes and trees" loading="lazy" decoding="async" aria-hidden="true"><img class="par tod-night" src="img/lane-night-900.webp" srcset="img/lane-night-900.webp 900w, img/lane-night.webp 1800w" sizes="(max-width: 1000px) 100vw, 58vw" width="900" height="534" alt="The marketplace lane at night under strings of lights" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></figure>
         <div>
-          <figure class="f2" data-cursor><img class="par tod-day" src="img/row-day-900.webp" srcset="img/row-day-900.webp 900w, img/row-day.webp 1800w" sizes="(max-width: 1000px) 100vw, 40vw" alt="The showroom row on a sunny morning" loading="lazy" decoding="async" aria-hidden="true"><img class="par tod-night" src="img/night-900.webp" srcset="img/night-900.webp 900w, img/night.webp 1800w" sizes="(max-width: 1000px) 100vw, 40vw" alt="The showroom row at night, uplights washing the facade panels and glowing planters along the front" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></figure>
+          <figure class="f2" data-cursor><img class="par tod-day" src="img/row-day-900.webp" srcset="img/row-day-900.webp 900w, img/row-day.webp 1800w" sizes="(max-width: 1000px) 100vw, 40vw" width="900" height="508" alt="The showroom row on a sunny morning" loading="lazy" decoding="async" aria-hidden="true"><img class="par tod-night" src="img/night-900.webp" srcset="img/night-900.webp 900w, img/night.webp 1800w" sizes="(max-width: 1000px) 100vw, 40vw" width="900" height="509" alt="The showroom row at night, uplights washing the facade panels and glowing planters along the front" loading="lazy" decoding="async"><span class="note-ai cap">Artist's impression</span></figure>
         </div>
       </div>
     </div>
@@ -995,7 +995,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   // 3D masterplan loads when it comes near the screen
-  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); import('./masterplan.js?v=28').then(m => m.init(document.getElementById('plan3d'), document.getElementById('legend'))).catch(() => {}); } }, { rootMargin: '1600px' });
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); import('./masterplan.js?v=29').then(m => m.init(document.getElementById('plan3d'), document.getElementById('legend'))).catch(() => {}); } }, { rootMargin: '1600px' });
   io.observe(document.getElementById('plan3d'));
   // A type picked before the model has loaded is applied when it arrives (and skips the guided tour)
   document.getElementById('legend').addEventListener('click', e => { const b = e.target.closest('button'); if (b) e.currentTarget.dataset.picked = b.dataset.type; });
