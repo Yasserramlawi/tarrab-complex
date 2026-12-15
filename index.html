@@ -461,92 +461,32 @@
     <div class="film-stage" id="filmStage">
       <picture><source media="(max-aspect-ratio: 4/5)" srcset="img/clip/film-tall-first.webp?v=17"><img class="poster" src="img/clip/film-first.webp?v=17" srcset="img/clip/film-first-900.webp?v=17 900w, img/clip/film-first.webp?v=17 1920w" sizes="100vw" width="1920" height="1080" alt="Tarrab Complex from the air at golden hour, two blocks of showrooms with the lane between them" fetchpriority="high"></picture>
       <video id="filmVideo" class="film-v" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
-      <video id="filmSharp" class="film-v off" muted playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
       <script>
       // Opening film, started straight away without waiting for the animation libraries below.
       // Played once from the air down into the lane, then held on the lane. Phones get a tall cut of the same film.
-      // A tiny copy plays first. Once it is fully in, and if it came in fast, the sharp one loads behind it and takes over.
+      // One copy, chosen for the screen and the line, plays from start to finish.
       // (The other way round fails: a big film that is dropped halfway keeps blocking a slow line.)
       (() => {
-        const tiny = document.getElementById('filmVideo'), sharp = document.getElementById('filmSharp');
+        const tiny = document.getElementById('filmVideo');
         const tall = innerHeight >= innerWidth * 1.25;
         const play = v => { v.muted = true; const p = v.play(); if (p) p.catch(() => {}); };
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
-        tiny.muted = tiny.defaultMuted = sharp.muted = sharp.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=24', net = navigator.connection || {};
-        const swap = to => {
-          const from = film.vid; if (from === to) return;
-          film.vid = to; to.classList.remove('off'); from.classList.add('off');
-          if (!from.ended) play(to); from.pause();
-        };
-        let ready = false;
-        const sharpen = size => {
-          sharp.preload = 'auto'; sharp.src = name(size);
-          // Switch only once the sharp copy is fully downloaded (no stalls later), parked a quarter second
-          // ahead of the film on screen, and only on that exact frame, so the switch can't be seen.
-          let syncing = false;
-          // Never in the last 1.5 s or on a held frame: the copies differ in sharpness, and a switch the visitor can see
-          // reads as the whole building changing (Yasser, 13 Dec 2026). Too late: the first copy plays on to the end.
-          const late = v => v.ended || v.currentTime > (v.duration || 10) - 1.5;
-          const sync = () => {
-            if (late(film.vid)) return;
-            if (film.vid.paused) { film.vid.addEventListener('playing', sync, { once: true }); return; }
-            const lead = .25, at = Math.min(film.vid.currentTime + lead, sharp.duration - .05);
-            sharp.addEventListener('seeked', () => {
-              const wait = () => {
-                const v = film.vid, now = v.currentTime;
-                if (late(v)) return;
-                if (v.paused) { v.addEventListener('playing', sync, { once: true }); return; }
-                if (now > at + .06 || now < at - lead - .2) return sync(); // the film jumped meanwhile: line up again
-                if (now >= at - .02) { ready = true; swap(sharp); } else requestAnimationFrame(wait);
-              };
-              wait();
-            }, { once: true });
-            sharp.pause(); sharp.currentTime = at;
-          };
-          // Ready when fully downloaded, or when the browser says it can play to the end without stopping
-          // (a playing video is not always downloaded to the end, so waiting for the whole file could wait for ever)
-          const full = () => { const b = sharp.buffered; return sharp.readyState >= 4 || (sharp.duration && b.length && b.end(b.length - 1) >= sharp.duration - .3); };
-          const check = () => { if (!syncing && full()) { syncing = true; clearInterval(poll); sync(); } };
-          ['progress', 'canplaythrough', 'suspend', 'loadeddata'].forEach(e => sharp.addEventListener(e, check));
-          const poll = setInterval(check, 400);
-          play(sharp); // phones only load a film that has been asked to play
-          let stall = 0;
-          sharp.addEventListener('waiting', () => { clearTimeout(stall); if (ready) stall = setTimeout(() => {
-            if (film.vid === sharp && sharp.readyState < 3) { tiny.currentTime = sharp.currentTime; tiny.classList.remove('off'); swap(tiny); }
-          }, 800); });
-          sharp.addEventListener('playing', () => clearTimeout(stall));
-        };
-        // The sharp copy starts loading as soon as the first copy is playing, unless the line is slow (data saver or 2G/3G;
-        // the browser's Mbps figure is only a guess at page start, often far too low, so it is not used). Timing the first copy's download does not work: browsers fetch a playing
-        // video only as fast as it plays, so every line looked slow and the film stayed on the 960 px copy.
-        let chosen = false;
-        const pick = () => {
-          if (chosen) return; chosen = true;
-          if (slow) return;
-          const want = sharpName();
-          if (want === first) return; // already playing the sharpest copy this screen needs
-          sharpen(want);
-        };
+        tiny.muted = tiny.defaultMuted = true;
+        const name = n => 'img/clip/film-' + n + '.mp4?v=25', net = navigator.connection || {};
+        // One copy plays from start to finish and is never swapped for another. Every swap between copies (sharper or
+        // softer) showed as the right block's glass changing near the end (Yasser, 15 Dec 2026).
         const sharpName = () => {
-          // Big or sharp screens get the 4K cut (25 MB) when the browser reports a fast line (10 Mbps is the most Chrome and Edge report),
-          // else the 2560 px cut (11 MB). Either takes over once the browser says it can play to the end without stopping.
+          // Big or sharp screens get the 4K cut (25 MB) on a fast line (10 Mbps is the most Chrome and Edge report), else the 2560 px cut
           const px = innerWidth * (devicePixelRatio || 1);
           return tall ? 'tall' : px > 2600 && net.downlink >= 10 ? '4k' : px > 2100 ? 'qhd' : 'hd';
         };
-        // A middling line upgrades later, and only once the first copy is fully in, so the two never share the line
-        const allIn = v => v.readyState >= 4 && v.duration && v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - .3;
-        const waitIn = () => allIn(tiny) ? pick() : setTimeout(waitIn, 500);
-        tiny.addEventListener('playing', waitIn, { once: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && film.vid.paused && !film.vid.ended) film.play(); });
-        // First copy: on a good line the sharp one straight away (HD on laptops, the full phone cut on phones), so the film is sharp
-        // from the first frame; the 960 px one on a middling line; the tiny one on data saver or 2G/3G
+        // The copy: the one this screen needs on a good line, HD (or the phone cut) on a middling line, the small one on data saver
+        // or 2G/3G. The loading screen waits until it can play through, so it doesn't stall.
         const slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
         const good = !slow && (net.downlink == null || net.downlink >= 5);
-        // On a good line the copy this screen needs plays from the start and is never swapped: a second download running
-        // beside the first made the opening seconds stutter, and the switch itself showed (Yasser, 15 Dec 2026).
-        const first = slow ? (tall ? 'tall-mini' : 'mini') : good ? sharpName() : (tall ? 'tall-lite' : 'lite');
+        const first = slow ? (tall ? 'tall-mini' : 'mini') : good ? sharpName() : (tall ? 'tall' : 'hd');
         tiny.src = name(first);
         play(tiny);
         // tarrabcomplex.ae/#check shows which copy of the film is playing and why (for support; invisible otherwise)
@@ -556,9 +496,8 @@
           document.documentElement.appendChild(box);
           const t0 = performance.now();
           setInterval(() => {
-            const v = film.vid, b = sharp.buffered, got = sharp.duration && b.length ? Math.round(100 * b.end(b.length - 1) / sharp.duration) : 0;
+            const v = film.vid;
             box.textContent = ['playing: ' + ((v.currentSrc || '').split('/').pop().split('?')[0] || '-') + ' (' + v.videoWidth + ' px)',
-              'sharp copy: ' + ((sharp.getAttribute('src') || 'not asked for').split('/').pop().split('?')[0]) + ', ' + got + '% in',
               'screen: ' + Math.round(innerWidth * (devicePixelRatio || 1)) + ' px wide',
               'line: ' + (net.effectiveType || '?') + ', ' + (net.downlink != null ? net.downlink + ' Mbps' : 'speed not reported') + (net.saveData ? ', data saver' : ''),
               'time: ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s'].join(String.fromCharCode(10));
