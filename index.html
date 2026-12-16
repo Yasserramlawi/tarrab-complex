@@ -473,7 +473,7 @@
         const film = window.film = { vid: tiny, tall, play: () => play(film.vid) };
         if (document.documentElement.classList.contains('reduce')) return;
         tiny.muted = tiny.defaultMuted = true;
-        const name = n => 'img/clip/film-' + n + '.mp4?v=25', net = navigator.connection || {};
+        const name = n => 'img/clip/film-' + n + '.mp4?v=26', net = navigator.connection || {};
         // One copy plays from start to finish and is never swapped for another. Every swap between copies (sharper or
         // softer) showed as the right block's glass changing near the end (Yasser, 15 Dec 2026).
         const sharpName = () => {
